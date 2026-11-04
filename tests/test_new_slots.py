@@ -71,10 +71,12 @@ class NewSlotsTests(unittest.TestCase):
         current = copy.deepcopy(self.result)
         current["Inny klub"] = copy.deepcopy(self.result["Klub"])
         current["Klub"]["2026-10-22"] = [("Padel 1 (Indoor)", [self.slot])]
-        current["Klub"]["2026-10-21"].extend([
-            ("Padel 2 (Indoor)", [self.slot]),
-            ("Padel 1 (Indoor)", [{**self.slot, "duration": 60}]),
-        ])
+        current["Klub"]["2026-10-21"].extend(
+            [
+                ("Padel 2 (Indoor)", [self.slot]),
+                ("Padel 1 (Indoor)", [{**self.slot, "duration": 60}]),
+            ]
+        )
 
         new_slots = scaner.find_new_slots(
             scaner.index_slots(self.result), scaner.index_slots(current)
@@ -103,11 +105,13 @@ class NewSlotsTests(unittest.TestCase):
         self.assertEqual(calls[0], calls[1])
 
     def test_disappearing_and_returning_term_is_announced_again(self):
-        calls = self.run_scans([
-            self.result,
-            {"Klub": {"2026-10-21": []}},
-            self.result,
-        ])
+        calls = self.run_scans(
+            [
+                self.result,
+                {"Klub": {"2026-10-21": []}},
+                self.result,
+            ]
+        )
 
         self.assertEqual(len(calls), 2)
 

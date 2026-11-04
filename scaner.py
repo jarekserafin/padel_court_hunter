@@ -5,23 +5,13 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from telegram_notification import (
-    prepare_telegram_notification,
-    send_telegram_notification,
-)
-
-SEARCH_URL = "https://playtomic.com/api/clubs/availability"
-search_criteria = {
-    "clubs": ["Rakiety PGE Narodowy", "Warsaw Padel Club"],
-    "duration": 90,
-    "start_time_range": ("17:00:00", "21:00:00"),
-    "dates": ["2026-10-26", "2026-10-27", "2026-10-28"],
-}
+from telegram_notification import (prepare_telegram_notification,
+                                   send_telegram_notification)
 
 
-def send_search_request(tenant_id: str, date: str) -> list[dict]:
+def send_search_request(search_url: str, tenant_id: str, date: str) -> list[dict]:
     response = requests.get(
-        url=SEARCH_URL,
+        url=search_url,
         params={
             "tenant_id": tenant_id,
             "date": date,
@@ -100,7 +90,7 @@ def filter_slots(
 
 
 def search_and_filter(
-    search_critera: dict, clubs_data: dict
+    search_url: str, search_critera: dict, clubs_data: dict
 ) -> dict[str, dict[str, list[tuple[str, list[dict]]]]]:
     slots_for_clubs = {}
     dates = search_critera["dates"]
@@ -110,7 +100,9 @@ def search_and_filter(
         for date in dates:
             try:
                 response = send_search_request(
-                    tenant_id=clubs_data[club]["tenant_id"], date=date
+                    search_url=search_url,
+                    tenant_id=clubs_data[club]["tenant_id"],
+                    date=date,
                 )
             except requests.exceptions.RequestException as e:
                 print(f"Błąd podczas pobierania listy terminów: {type(e).__name__}")
@@ -169,9 +161,7 @@ def update_slot_snapshot(
     previous_slots: dict, current_slots: dict, scan_result: dict
 ) -> dict:
     successful_scans = {
-        (club, date)
-        for club, dates in scan_result.items()
-        for date in dates
+        (club, date) for club, dates in scan_result.items() for date in dates
     }
     snapshot = {
         key: slot
@@ -183,14 +173,18 @@ def update_slot_snapshot(
 
 
 def main():
+    SEARCH_URL = "https://playtomic.com/api/clubs/availability"
+    previous_slots = {}
+
+    with open("config.json", "r") as config_file:
+        search_criteria = json.load(config_file)
+
     with open("data/clubs.json", "r") as file:
         clubs_data = json.load(file)
 
-    previous_slots = {}
-
     while True:
         result = search_and_filter(
-            search_critera=search_criteria, clubs_data=clubs_data
+            search_url=SEARCH_URL, search_critera=search_criteria, clubs_data=clubs_data
         )
         current_slots = index_slots(result)
         new_slots = find_new_slots(previous_slots, current_slots)
