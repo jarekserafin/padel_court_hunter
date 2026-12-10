@@ -5,6 +5,8 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
+from models import ScanResult
+
 load_dotenv()
 load_dotenv(dotenv_path=Path(__file__).with_name(".env"), override=True)
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -36,14 +38,14 @@ def send_telegram_notification(notification_text: str) -> None:
 
 def prepare_telegram_notification(
     mode: str,
-    data: dict[str, dict[str, list[tuple[str, list[dict]]]]] | None = None,
+    data: ScanResult | None = None,
 ) -> str:
     if mode == "start":
         notification = scan_start_message
     if mode == "found":
         notification = f"{found_message}\n"
         for club, days in data.items():
-            notification += f"\nKlub: {club}:\n"
+            notification += f"\n\n{club}:\n"
             for day, courts in days.items():
                 weekday = WEEKDAYS_PL[date.fromisoformat(day).weekday()]
                 notification += f"\n{day} ({weekday}):\n"

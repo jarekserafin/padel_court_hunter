@@ -1,126 +1,78 @@
 import json
 import time
+from argparse import ArgumentParser
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+from pathlib import Path
 
 import requests
 
-from telegram_notification import (prepare_telegram_notification,
-                                   send_telegram_notification)
-
-
-def send_search_request(search_url: str, tenant_id: str, date: str) -> list[dict]:
-    response = requests.get(
-        url=search_url,
-        params={
-            "tenant_id": tenant_id,
-            "date": date,
-            "sport_id": "PADEL",
-        },
-        timeout=10,
-    )
-    response.raise_for_status()
-    return response.json()
-
-
-def convert_to_local_time(response: list[dict]) -> list[dict]:
-    local_timezone = ZoneInfo("Europe/Warsaw")
-    result = []
-
-    for item in response:
-        days = {}
-
-        for slot in item["slots"]:
-            utc_datetime = datetime.fromisoformat(
-                f"{item['start_date']}T{slot['start_time']}"
-            ).replace(tzinfo=timezone.utc)
-
-            local_datetime = utc_datetime.astimezone(local_timezone)
-            local_date = local_datetime.date().isoformat()
-
-            if local_date not in days:
-                days[local_date] = {
-                    **item,
-                    "start_date": local_date,
-                    "slots": [],
-                }
-
-            days[local_date]["slots"].append(
-                {
-                    **slot,
-                    "start_time": local_datetime.strftime("%H:%M:%S"),
-                }
-            )
-
-        if not item["slots"]:
-            result.append({**item, "slots": []})
-
-        result.extend(days.values())
-
-    return result
+from models import LOCAL_TIMEZONE, CourtAvailability, ScanResult, Slot, SlotIndex
+from providers import PROVIDERS
+from telegram_notification import (
+    prepare_telegram_notification,
+    send_telegram_notification,
+)
 
 
 def filter_slots(
-    response: list[dict],
-    courts_resources_list: dict[str, str],
+    availability: list[CourtAvailability],
+    courts: list[dict],
+    date: str,
     duration: int,
     start_time_range: tuple[str, str],
-) -> list[tuple[str, list[dict]]]:
-    result = []
-    for name, resource in courts_resources_list.items():
-        if "outdoor" in name.casefold():
+) -> list[tuple[str, list[Slot]]]:
+    slots_by_id = {
+        court["id"]: []
+        for court in courts
+        if court["indoor"] and court["court_type"] == "double"
+    }
+    earliest, latest = start_time_range
+    for resource in availability:
+        selected = slots_by_id.get(resource["resource_id"])
+        if selected is None:
             continue
-        list_of_slots = []
+        for slot in resource["slots"]:
+            if slot["duration"] != duration:
+                continue
+            start = datetime.fromisoformat(
+                f"{resource['start_date']}T{slot['start_time']}"
+            )
+            local = start.replace(tzinfo=timezone.utc).astimezone(LOCAL_TIMEZONE)
+            start_time = local.strftime("%H:%M:%S")
+            if local.date().isoformat() == date and earliest <= start_time <= latest:
+                selected.append({**slot, "start_time": start_time})
 
-        for item in response:
-            if item["resource_id"] == resource:
-                for slot in item["slots"]:
-                    if (
-                        slot["duration"] == duration
-                        and start_time_range[0]
-                        <= slot["start_time"]
-                        <= start_time_range[1]
-                    ):
-                        list_of_slots.append(slot)
+    return [
+        (court["name"], slots_by_id[court["id"]])
+        for court in courts
+        if slots_by_id.get(court["id"])
+    ]
 
-        if len(list_of_slots) > 0:
-            result.append((name, list_of_slots))
 
+def search_and_filter(search_criteria: dict, clubs_data: dict) -> ScanResult:
+    result = {}
+    duration = search_criteria["duration"]
+    for club_name in search_criteria["clubs"]:
+        club = clubs_data[club_name]
+        fetch_slots = PROVIDERS[club["provider"]]
+        for date in search_criteria["dates"]:
+            try:
+                availability = fetch_slots(club["settings"], date, duration)
+                slots = filter_slots(
+                    availability,
+                    club["courts"],
+                    date,
+                    duration,
+                    search_criteria["start_time_range"],
+                )
+            except (requests.RequestException, ValueError, KeyError) as error:
+                print(f"Błąd skanowania {club_name} ({date}): {error}")
+                continue
+            result.setdefault(club_name, {})[date] = slots
     return result
 
 
-def search_and_filter(
-    search_url: str, search_critera: dict, clubs_data: dict
-) -> dict[str, dict[str, list[tuple[str, list[dict]]]]]:
-    slots_for_clubs = {}
-    dates = search_critera["dates"]
-    wanted_clubs = search_critera["clubs"]
-    for club in wanted_clubs:
-        desired_slots = {}
-        for date in dates:
-            try:
-                response = send_search_request(
-                    search_url=search_url,
-                    tenant_id=clubs_data[club]["tenant_id"],
-                    date=date,
-                )
-            except requests.exceptions.RequestException as e:
-                print(f"Błąd podczas pobierania listy terminów: {type(e).__name__}")
-                continue
-
-            filtered_slots = filter_slots(
-                response=convert_to_local_time(response),
-                courts_resources_list=clubs_data[club]["resources"],
-                duration=search_critera["duration"],
-                start_time_range=search_critera["start_time_range"],
-            )
-            desired_slots[date] = filtered_slots
-        if desired_slots:
-            slots_for_clubs[club] = desired_slots
-    return slots_for_clubs
-
-
-def index_slots(result: dict) -> dict[tuple, dict]:
+def index_slots(result: ScanResult) -> SlotIndex:
     indexed_slots = {}
 
     for club, dates in result.items():
@@ -139,12 +91,11 @@ def index_slots(result: dict) -> dict[tuple, dict]:
     return indexed_slots
 
 
-def find_new_slots(previous_slots: dict, current_slots: dict) -> dict:
-    new_keys = current_slots.keys() - previous_slots.keys()
+def find_new_slots(previous_slots: SlotIndex, current_slots: SlotIndex) -> ScanResult:
     result = {}
 
     for key, slot in current_slots.items():
-        if key not in new_keys:
+        if key in previous_slots:
             continue
 
         club, date, court_name, _, _ = key
@@ -158,8 +109,8 @@ def find_new_slots(previous_slots: dict, current_slots: dict) -> dict:
 
 
 def update_slot_snapshot(
-    previous_slots: dict, current_slots: dict, scan_result: dict
-) -> dict:
+    previous_slots: SlotIndex, current_slots: SlotIndex, scan_result: ScanResult
+) -> SlotIndex:
     successful_scans = {
         (club, date) for club, dates in scan_result.items() for date in dates
     }
@@ -172,20 +123,18 @@ def update_slot_snapshot(
     return snapshot
 
 
-def main():
-    SEARCH_URL = "https://playtomic.com/api/clubs/availability"
+def main(print_slots: bool = False):
+    project_dir = Path(__file__).resolve().parent
     previous_slots = {}
 
-    with open("config.json", "r") as config_file:
+    with open(project_dir / "config.json", encoding="utf-8") as config_file:
         search_criteria = json.load(config_file)
 
-    with open("data/clubs.json", "r") as file:
+    with open(project_dir / "data/clubs.json", encoding="utf-8") as file:
         clubs_data = json.load(file)
 
     while True:
-        result = search_and_filter(
-            search_url=SEARCH_URL, search_critera=search_criteria, clubs_data=clubs_data
-        )
+        result = search_and_filter(search_criteria, clubs_data)
         current_slots = index_slots(result)
         new_slots = find_new_slots(previous_slots, current_slots)
 
@@ -194,16 +143,27 @@ def main():
                 notification = prepare_telegram_notification(
                     mode="found", data=new_slots
                 )
-                send_telegram_notification(notification_text=notification)
+                if print_slots:
+                    print(notification)
+                else:
+                    send_telegram_notification(notification_text=notification)
         except requests.exceptions.RequestException as e:
             print(f"Błąd podczas wysyłania powiadomienia: {type(e).__name__}")
         else:
             previous_slots = update_slot_snapshot(previous_slots, current_slots, result)
 
+        if print_slots:
+            break
         scan_time = datetime.now().strftime("%H:%M:%S")
         print(f"Skan zakończony, {scan_time}")
         time.sleep(120)
 
 
 if __name__ == "__main__":
-    main()
+    parser = ArgumentParser(description="Options")
+    parser.add_argument(
+        "--print",
+        action="store_true",
+        help="Print slots instead of sending notifications",
+    )
+    main(print_slots=parser.parse_args().print)

@@ -1,34 +1,418 @@
 {
     "Rakiety PGE Narodowy": {
-        "url": "rakiety-pge-narodowy",
-        "tenant_id": "153bbff6-abf6-4ffe-ad93-ba1045e9d43b",
-        "resources": {
-            "Padel 1 (Indoor)": "2344aa0f-02f3-46be-980d-1e12f2a7f488",
-            "Padel 2 (Indoor)": "2628f9de-5058-403e-b4e7-3070aa4227c8",
-            "Padel 3 (Indoor)": "0fb56e90-9378-4ab5-a510-f65a4f1e3332",
-            "Padel 4 (Indoor)": "e6d24d61-2151-45db-9630-2ddbef1b9263",
-            "Padel 5 (Indoor)": "9021f2e3-6f1c-411e-a143-c5814beaa6bc",
-            "Padel 6 (Outdoor)": "f0488868-deb9-4eca-be76-34fc783e1157",
-            "Padel 7 (Outdoor)": "d6191080-2485-4eb6-aa52-4ecab5d1d94b",
-            "Padel 8 (Outdoor)": "7f025fa1-e226-49ef-9753-da63e3dabb19",
-            "Padel 9 (Outdoor)": "f9011a66-2384-46d2-87df-13b6519f7c33",
-            "Padel 10 (Outdoor)": "72eb9fe2-5c26-401a-bb8d-872d013b995a"
-        }
+        "provider": "playtomic",
+        "settings": {
+            "slug": "rakiety-pge-narodowy",
+            "tenant_id": "153bbff6-abf6-4ffe-ad93-ba1045e9d43b"
+        },
+        "courts": [
+            {
+                "id": "2344aa0f-02f3-46be-980d-1e12f2a7f488",
+                "name": "Padel 1 (Indoor)",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "2628f9de-5058-403e-b4e7-3070aa4227c8",
+                "name": "Padel 2 (Indoor)",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "0fb56e90-9378-4ab5-a510-f65a4f1e3332",
+                "name": "Padel 3 (Indoor)",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "e6d24d61-2151-45db-9630-2ddbef1b9263",
+                "name": "Padel 4 (Indoor)",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "9021f2e3-6f1c-411e-a143-c5814beaa6bc",
+                "name": "Padel 5 (Indoor)",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "f0488868-deb9-4eca-be76-34fc783e1157",
+                "name": "Padel 6 (Outdoor)",
+                "indoor": false,
+                "court_type": "double"
+            },
+            {
+                "id": "d6191080-2485-4eb6-aa52-4ecab5d1d94b",
+                "name": "Padel 7 (Outdoor)",
+                "indoor": false,
+                "court_type": "double"
+            },
+            {
+                "id": "7f025fa1-e226-49ef-9753-da63e3dabb19",
+                "name": "Padel 8 (Outdoor)",
+                "indoor": false,
+                "court_type": "double"
+            },
+            {
+                "id": "f9011a66-2384-46d2-87df-13b6519f7c33",
+                "name": "Padel 9 (Outdoor)",
+                "indoor": false,
+                "court_type": "double"
+            },
+            {
+                "id": "72eb9fe2-5c26-401a-bb8d-872d013b995a",
+                "name": "Padel 10 (Outdoor)",
+                "indoor": false,
+                "court_type": "double"
+            }
+        ]
     },
     "Warsaw Padel Club": {
-        "url": "warsaw-padel-club",
-        "tenant_id": "e7284c78-e269-44ad-8f3d-a4d63089c80c",
-        "resources": {
-            "1 - Dr Witt - Full Panoramic": "1cec001d-ef04-4539-b91e-1f934d642272",
-            "2 - Full Panoramic": "5ee466f6-aae7-4488-b52c-25686fd05424",
-            "3 - LaCava": "c47e8d6b-677f-4afc-b29e-29917354c326",
-            "4 - Bombilla Yerba Mate": "644f3cf9-f1ea-43c1-b8b7-4df84d5e1286",
-            "5 - Full Panoramic": "64ca5ec4-2455-4954-b45c-b08dbe4ddd05",
-            "6 - Full Panoramic": "b6e15946-1bf0-49fd-b567-f0d3b4f9544f",
-            "7 - OYSHO": "f0c8b4e9-bace-4c08-8bdd-7f1575d14221",
-            "8 - 4FLEX": "8ddd9aca-b709-4bc5-95b5-52890bc7a31e",
-            "9 - Full Panoramic": "edfdcbae-079c-4747-b421-159e7a097dc0",
-            "10 - Full Panoramic": "0617a689-2983-476a-9377-246c9cc046ae"
-        }
+        "provider": "playtomic",
+        "settings": {
+            "slug": "warsaw-padel-club",
+            "tenant_id": "e7284c78-e269-44ad-8f3d-a4d63089c80c"
+        },
+        "courts": [
+            {
+                "id": "1cec001d-ef04-4539-b91e-1f934d642272",
+                "name": "1 - Dr Witt - Full Panoramic",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "5ee466f6-aae7-4488-b52c-25686fd05424",
+                "name": "2 - Full Panoramic",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "c47e8d6b-677f-4afc-b29e-29917354c326",
+                "name": "3 - LaCava",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "644f3cf9-f1ea-43c1-b8b7-4df84d5e1286",
+                "name": "4 - Bombilla Yerba Mate",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "64ca5ec4-2455-4954-b45c-b08dbe4ddd05",
+                "name": "5 - Full Panoramic",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "b6e15946-1bf0-49fd-b567-f0d3b4f9544f",
+                "name": "6 - Full Panoramic",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "f0c8b4e9-bace-4c08-8bdd-7f1575d14221",
+                "name": "7 - OYSHO",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "8ddd9aca-b709-4bc5-95b5-52890bc7a31e",
+                "name": "8 - 4FLEX",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "edfdcbae-079c-4747-b421-159e7a097dc0",
+                "name": "9 - Full Panoramic",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "0617a689-2983-476a-9377-246c9cc046ae",
+                "name": "10 - Full Panoramic",
+                "indoor": true,
+                "court_type": "double"
+            }
+        ]
+    },
+    "InterPadel": {
+        "provider": "playtomic",
+        "settings": {
+            "slug": "interpadel-warszawa",
+            "tenant_id": "057c5f40-f54b-4e4d-977c-1f9547a25076"
+        },
+        "courts": [
+            {
+                "id": "6adbec60-7e35-4e8e-a9f4-b49810597547",
+                "name": "UNIMAX kort 1",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "fe346b27-20d2-4a06-b8cc-ea1b6807c033",
+                "name": "BMW Bawaria Motors kort 2",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "659f26e7-1409-40e5-b19d-f0cc05709223",
+                "name": "AQUA Carpatica kort 3",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "16956c5f-c8ac-409e-b461-14a13c4fe226",
+                "name": "kort 4",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "57dd9762-57ac-4746-8c0f-1ec7306cb1cb",
+                "name": "OSHEE kort 5",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "81863e50-95cd-4781-82c0-f074047ecd2f",
+                "name": "SUPERBET kort 6",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "d7e15103-a57e-462a-9dbd-4c71c4e3f79c",
+                "name": "TRUE kort 7",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "8fd738e8-341b-43d2-b5cb-e923f8acc60c",
+                "name": "RECMAN kort 8",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "846e12b4-8e94-4d3d-8273-5a00b0dc0eec",
+                "name": "WAAY kort 9",
+                "indoor": true,
+                "court_type": "double"
+            }
+        ]
+    },
+    "Alma Padel Club": {
+        "provider": "playtomic",
+        "settings": {
+            "slug": "alma-padel-club",
+            "tenant_id": "09ce5514-cc2e-4bd1-9b01-34a3821a34a2"
+        },
+        "courts": [
+            {
+                "id": "7301b945-f62b-40ab-b267-6485123c7538",
+                "name": "Padel 1",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "4981b826-b46d-447c-a217-04000f6fe5ad",
+                "name": "Padel 2",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "b4e5e760-747f-4d08-ab99-a91acf52eb6b",
+                "name": "Padel 3",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "19057444-8055-41bd-9744-094912cabfde",
+                "name": "Padel 4",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "09e5a3d5-c7fb-4334-8b26-2a3a64ea2674",
+                "name": "Padel 5",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "b5fca335-6f38-436f-9a57-db7bececd1f0",
+                "name": "Padel 6",
+                "indoor": true,
+                "court_type": "double"
+            }
+        ]
+    },
+    "Loba Padel": {
+        "provider": "playtomic",
+        "settings": {
+            "slug": "loba-padel",
+            "tenant_id": "3ae6a706-eba4-42be-9cb3-074c7ade27bb"
+        },
+        "courts": [
+            {
+                "id": "45b5f6bc-6635-47f0-b061-b76e96e2cb5c",
+                "name": "Padel 1",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "c3a3259a-03af-4a8f-b48f-f8a68b2cb637",
+                "name": "Padel 2",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "61bff1f9-c0e0-47b0-b5a1-10cca88290e5",
+                "name": "Padel 3",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "7bea1093-ce22-4106-8809-61c23f40ec1b",
+                "name": "Padel 4",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "a5cfae98-c67f-4d3f-b719-18dc6d9fbd37",
+                "name": "Padel 5",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "b3193edd-163e-42f9-9dcf-b3a3bf9cc1d9",
+                "name": "Padel 6",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "aec61be4-afdd-4545-b463-4f767c9940d2",
+                "name": "Padel 7",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "b6335054-f70b-4cd8-88ff-b68ce33123af",
+                "name": "Padel 8",
+                "indoor": true,
+                "court_type": "double"
+            }
+        ]
+    },
+    "Toro Padel": {
+        "provider": "kluby",
+        "settings": {
+            "slug": "toro-padel",
+            "dyscyplina": "4",
+            "typ_obiektu": "0"
+        },
+        "courts": [
+            {
+                "id": "2259",
+                "name": "Kort 1",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "2260",
+                "name": "Kort 2",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "2261",
+                "name": "DoPadla.pl Kort 3",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "2262",
+                "name": "Kort 4",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "2263",
+                "name": "Kort 5",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "2264",
+                "name": "Kort 6",
+                "indoor": true,
+                "court_type": "double"
+            }
+        ]
+    },
+    "Mana Padel": {
+        "provider": "kluby",
+        "settings": {
+            "slug": "mana-padel",
+            "dyscyplina": "4",
+            "typ_obiektu": "0"
+        },
+        "courts": [
+            {
+                "id": "1923",
+                "name": "(1) Medicover Sport",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1924",
+                "name": "(2) OSHEE",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1925",
+                "name": "(3) BANDERAS",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1926",
+                "name": "(4) CERTINA",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1927",
+                "name": "(5)Dental Fraternity",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1928",
+                "name": "(6) nikalab.",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1929",
+                "name": "(7) CocoNotWater",
+                "indoor": true,
+                "court_type": "double"
+            },
+            {
+                "id": "1930",
+                "name": "(8) 4FLEX",
+                "indoor": true,
+                "court_type": "double"
+            }
+        ]
+    },
+    "Padlovnia": {
+        "provider": "kluby",
+        "settings": {
+            "slug": "padlovnia",
+            "dyscyplina": "4",
+            "typ_obiektu": "551"
+        },
+        "courts": []
     }
 }

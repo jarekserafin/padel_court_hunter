@@ -1,17 +1,19 @@
 {
     "clubs": [
-        "Rakiety PGE Narodowy",
-        "Warsaw Padel Club"
+        "Warsaw Padel Club",
+        "InterPadel",
+        "Alma Padel Club",
+        "Toro Padel",
+        "Mana Padel",
+	"Loba Padel"
     ],
     "duration": 90,
     "start_time_range": [
-        "16:00:00",
+        "16:30:00",
         "21:00:00"
     ],
     "dates": [
-        "2026-11-09",
-        "2026-11-10",
-        "2026-11-11",
-        "2026-11-12"
+        "2026-12-16",
+        "2026-12-17"
     ]
 }

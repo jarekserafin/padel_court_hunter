@@ -1,6 +1,6 @@
 import copy
 import unittest
-from unittest.mock import mock_open, patch
+from unittest.mock import Mock, mock_open, patch
 
 import requests
 
@@ -137,17 +137,73 @@ class NewSlotsTests(unittest.TestCase):
         }
         with (
             patch("builtins.print"),
-            patch(
-                "scaner.send_search_request",
-                side_effect=[requests.exceptions.ConnectionError(), []],
+            patch.dict(
+                scaner.PROVIDERS,
+                playtomic=Mock(side_effect=[requests.ConnectionError(), []]),
             ),
         ):
             result = scaner.search_and_filter(
-                search_critera=criteria,
-                clubs_data={"Klub": {"tenant_id": "club-id", "resources": {}}},
+                search_criteria=criteria,
+                clubs_data={
+                    "Klub": {
+                        "provider": "playtomic",
+                        "settings": {"tenant_id": "club-id"},
+                        "courts": [],
+                    }
+                },
             )
 
         self.assertEqual(result, {"Klub": {"2026-10-22": []}})
+
+    def test_both_providers_use_the_same_local_date_and_filters(self):
+        criteria = {
+            "clubs": ["A", "B"],
+            "dates": ["2026-07-12"],
+            "duration": 90,
+            "start_time_range": ["00:00:00", "01:00:00"],
+        }
+        courts = [
+            {"id": "1", "name": "Kort", "court_type": "double", "indoor": True},
+            {"id": "2", "name": "Outdoor", "court_type": "double", "indoor": False},
+            {"id": "3", "name": "Single", "court_type": "single", "indoor": True},
+        ]
+        clubs = {
+            name: {"provider": provider, "settings": {"slug": name}, "courts": courts}
+            for name, provider in [("A", "playtomic"), ("B", "kluby")]
+        }
+        available = {**self.slot, "start_time": "22:00:00"}
+        records = [
+            {
+                "start_date": "2026-07-11",
+                "resource_id": court["id"],
+                "slots": [
+                    available,
+                    {**available, "start_time": "23:00:00"},
+                    {**available, "duration": 60},
+                    {**available, "start_time": "23:30:00"},
+                ],
+            }
+            for court in courts
+        ]
+        records.append(
+            {"start_date": "2026-07-12", "resource_id": "1", "slots": [available]}
+        )
+        expected = [
+            (
+                "Kort",
+                [
+                    {**available, "start_time": "00:00:00"},
+                    {**available, "start_time": "01:00:00"},
+                ],
+            )
+        ]
+        playtomic = Mock(return_value=records)
+        kluby = Mock(return_value=records)
+        with patch.dict(scaner.PROVIDERS, playtomic=playtomic, kluby=kluby):
+            result = scaner.search_and_filter(criteria, clubs)
+        self.assertEqual(result, {name: {"2026-07-12": expected} for name in clubs})
+        playtomic.assert_called_once_with({"slug": "A"}, "2026-07-12", 90)
+        kluby.assert_called_once_with({"slug": "B"}, "2026-07-12", 90)
 
 
 if __name__ == "__main__":
