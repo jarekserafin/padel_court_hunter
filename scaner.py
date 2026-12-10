@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from argparse import ArgumentParser
 from datetime import datetime, timezone
@@ -8,6 +9,12 @@ import requests
 
 from models import LOCAL_TIMEZONE, CourtAvailability, ScanResult, Slot, SlotIndex
 from providers import PROVIDERS
+from messenger_notification import (
+    MessengerDeliveryUncertain,
+    MessengerNotificationError,
+    chat_url,
+    send_messenger_notification,
+)
 from telegram_notification import (
     prepare_telegram_notification,
     send_telegram_notification,
@@ -123,12 +130,37 @@ def update_slot_snapshot(
     return snapshot
 
 
+def notification_senders(channels: dict[str, bool] | None = None) -> dict:
+    available = {
+        "telegram": send_telegram_notification,
+        "messenger": send_messenger_notification,
+    }
+    if channels is None:
+        channels = {
+            name.strip(): True
+            for name in os.getenv("NOTIFICATION_CHANNELS", "telegram").split(",")
+        }
+    if not isinstance(channels, dict) or any(
+        name not in available or not isinstance(enabled, bool)
+        for name, enabled in channels.items()
+    ):
+        raise ValueError("notification_channels wymaga nazw telegram/messenger i wartości true/false.")
+    if channels.get("messenger", False):
+        chat_url()
+    return {name: available[name] for name, enabled in channels.items() if enabled}
+
+
 def main(print_slots: bool = False):
     project_dir = Path(__file__).resolve().parent
-    previous_slots = {}
-
     with open(project_dir / "config.json", encoding="utf-8") as config_file:
         search_criteria = json.load(config_file)
+
+    senders = (
+        {"print": print}
+        if print_slots
+        else notification_senders(search_criteria.get("notification_channels"))
+    )
+    previous_slots = {name: {} for name in senders}
 
     with open(project_dir / "data/clubs.json", encoding="utf-8") as file:
         clubs_data = json.load(file)
@@ -136,21 +168,28 @@ def main(print_slots: bool = False):
     while True:
         result = search_and_filter(search_criteria, clubs_data)
         current_slots = index_slots(result)
-        new_slots = find_new_slots(previous_slots, current_slots)
-
-        try:
-            if new_slots:
-                notification = prepare_telegram_notification(
-                    mode="found", data=new_slots
+        for channel, send in senders.items():
+            new_slots = find_new_slots(previous_slots[channel], current_slots)
+            try:
+                if new_slots:
+                    notification = prepare_telegram_notification(mode="found", data=new_slots)
+                    if print_slots:
+                        send(notification)
+                    else:
+                        send(notification_text=notification)
+            except (requests.RequestException, MessengerNotificationError) as error:
+                print(f"Błąd powiadomienia ({channel}): {type(error).__name__}")
+                if isinstance(error, MessengerNotificationError):
+                    print(str(error))
+                if isinstance(error, MessengerDeliveryUncertain):
+                    previous_slots[channel] = update_slot_snapshot(
+                        previous_slots[channel], current_slots, result
+                    )
+                    print("Alert z niepewnym potwierdzeniem został oznaczony jako zgłoszony.")
+            else:
+                previous_slots[channel] = update_slot_snapshot(
+                    previous_slots[channel], current_slots, result
                 )
-                if print_slots:
-                    print(notification)
-                else:
-                    send_telegram_notification(notification_text=notification)
-        except requests.exceptions.RequestException as e:
-            print(f"Błąd podczas wysyłania powiadomienia: {type(e).__name__}")
-        else:
-            previous_slots = update_slot_snapshot(previous_slots, current_slots, result)
 
         if print_slots:
             break

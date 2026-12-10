@@ -40,12 +40,12 @@ def prepare_telegram_notification(
     mode: str,
     data: ScanResult | None = None,
 ) -> str:
+    notification = ""
     if mode == "start":
         notification = scan_start_message
     if mode == "found":
-        notification = f"{found_message}\n"
         for club, days in data.items():
-            notification += f"\n\n{club}:\n"
+            notification += f"{club}:\n"
             for day, courts in days.items():
                 weekday = WEEKDAYS_PL[date.fromisoformat(day).weekday()]
                 notification += f"\n{day} ({weekday}):\n"
@@ -55,4 +55,5 @@ def prepare_telegram_notification(
                         notification += (
                             f"    {slot['start_time']}, {slot['duration']}min\n"
                         )
+            notification += "\n\n"
     return notification

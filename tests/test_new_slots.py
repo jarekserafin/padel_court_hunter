@@ -23,6 +23,7 @@ class NewSlotsTests(unittest.TestCase):
         with (
             patch("builtins.open", mock_open(read_data="{}")),
             patch("builtins.print"),
+            patch.dict("os.environ", NOTIFICATION_CHANNELS="telegram"),
             patch("scaner.search_and_filter", side_effect=scans),
             patch(
                 "scaner.time.sleep",

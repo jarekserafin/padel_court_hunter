@@ -7,10 +7,14 @@
         "Mana Padel",
 	"Loba Padel"
     ],
+    "notification_channels": {
+        "telegram": false,
+        "messenger": true
+    },
     "duration": 90,
     "start_time_range": [
-        "16:30:00",
-        "21:00:00"
+        "18:00:00",
+        "20:00:00"
     ],
     "dates": [
         "2026-12-16",
